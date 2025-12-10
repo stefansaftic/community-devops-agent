@@ -139,7 +139,7 @@ client = config.get_client()  # Creates configured boto3 client
 
 ## 📚 Documentation
 
-- [API Reference](https://devopsagent-api.readthedocs.io/)
+- [API Reference](https://community-devops-agent.readthedocs.io/en/latest/)
 - [Examples](./examples/) - Complete examples with configuration module usage
 
 ## 🎯 Features
@@ -244,7 +244,7 @@ This library is built upon the AWS DevOps Agent API and integrates with the boto
 
 - **Issues**: [GitHub Issues](https://github.com/stefansaftic/community-devops-agent/issues)
 - **Discussions**: [GitHub Discussions](https://github.com/stefansaftic/community-devops-agent/discussions)
-- **Documentation**: [ReadTheDocs](https://devopsagent-api.readthedocs.io/)
+- **Documentation**: [ReadTheDocs](https://community-devops-agent.readthedocs.io/en/latest/)
 
 ---
 

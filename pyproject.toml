@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "devopsagent-api"
-version = "1.0.0"
+version = "1.0.2"
 description = "Python client library for AWS DevOps Agent API using boto3"
 readme = "README.md"
 license = "Apache-2.0"
@@ -58,7 +58,7 @@ docs = [
 
 [project.urls]
 Homepage = "https://github.com/stefansaftic/community-devops-agent"
-Documentation = "https://devopsagent-api.readthedocs.io/"
+Documentation = "https://community-devops-agent.readthedocs.io/en/latest/"
 Repository = "https://github.com/stefansaftic/community-devops-agent"
 Issues = "https://github.com/stefansaftic/community-devops-agent/issues"
 Changelog = "https://github.com/stefansaftic/community-devops-agent/blob/main/CHANGELOG.md"

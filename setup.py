@@ -18,7 +18,7 @@ except FileNotFoundError:
 
 setup(
     name="devopsagent-api",
-    version="1.0.0",
+    version="1.0.2",
     author="Stefan Saftic",
     author_email="stefan.saftic@gmail.com",
     description="Python client library for AWS DevOps Agent API using boto3",
@@ -65,7 +65,7 @@ setup(
     },
     project_urls={
         "Homepage": "https://github.com/stefansaftic/community-devops-agent",
-        "Documentation": "https://devopsagent-api.readthedocs.io/",
+        "Documentation": "https://community-devops-agent.readthedocs.io/en/latest/",
         "Repository": "https://github.com/stefansaftic/community-devops-agent",
         "Issues": "https://github.com/stefansaftic/community-devops-agent/issues",
         "Changelog": "https://github.com/stefansaftic/community-devops-agent/blob/main/CHANGELOG.md",
