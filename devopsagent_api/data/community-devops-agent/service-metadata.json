@@ -1,0 +1,15 @@
+{
+  "apiVersion": "2025-12-09",
+  "endpointPrefix": "dp.aidevops",
+  "jsonVersion": "1.1",
+  "protocol": "rest-json",
+  "serviceAbbreviation": "DevOps Agent",
+  "serviceFullName": "AWS DevOps Agent API (Community Client)",
+  "serviceId": "community-devops-agent",
+  "signatureVersion": "v4",
+  "signingName": "aidevops",
+  "targetPrefix": null,
+  "timestampFormat": "iso8601",
+  "uid": "community-devops-agent-2025-12-09",
+  "version": "service-2"
+}
