@@ -1,0 +1,15 @@
+{
+  "apiVersion": "2018-05-10",
+  "endpointPrefix": "aidevops",
+  "jsonVersion": "1.1",
+  "protocol": "rest-json",
+  "serviceAbbreviation": "AWS DevOps Agent Control Plane",
+  "serviceFullName": "AWS DevOps Agent Control Plane Service",
+  "serviceId": "community-aidevops",
+  "signatureVersion": "v4",
+  "signingName": "aidevops",
+  "targetPrefix": null,
+  "timestampFormat": "iso8601",
+  "uid": "community-aidevops-2018-05-10",
+  "version": "service-2"
+}

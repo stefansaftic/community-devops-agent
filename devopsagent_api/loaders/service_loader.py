@@ -1,20 +1,34 @@
-"""Service loader for registering community-devops-agent with boto3."""
+"""Service loader for registering community services with boto3."""
 
 import json
 from pathlib import Path
-from typing import Dict, Any
+from typing import Dict, Any, List
 
 from botocore.loaders import Loader
 
 
 class ServiceLoader:
-    """Loads service model files for the community-devops-agent service."""
+    """Loads service model files for community AWS services."""
 
-    SERVICE_NAME = "community-devops-agent"
-    API_VERSION = "2025-12-09"
+    # Supported services and their configurations
+    SERVICES = {
+        "community-devops-agent": {
+            "api_version": "2025-12-09",
+            "service_name": "community-devops-agent"
+        },
+        "community-aidevops": {
+            "api_version": "2018-05-10",
+            "service_name": "community-aidevops"
+        }
+    }
 
-    def __init__(self) -> None:
-        """Initialize the service loader."""
+    def __init__(self, service_name: str) -> None:
+        """Initialize the service loader for a specific service."""
+        if service_name not in self.SERVICES:
+            raise ValueError(f"Unsupported service: {service_name}")
+
+        self.service_name = service_name
+        self.api_version = self.SERVICES[service_name]["api_version"]
         self.data_path = self._get_data_path()
         self._service_data = None
 
@@ -22,7 +36,7 @@ class ServiceLoader:
         """Get the path to the service model data directory."""
         # Get the directory containing this file
         current_dir = Path(__file__).parent.parent
-        data_dir = current_dir / "data" / self.SERVICE_NAME / self.API_VERSION
+        data_dir = current_dir / "data" / self.service_name / self.api_version
 
         if not data_dir.exists():
             raise RuntimeError(
@@ -74,13 +88,25 @@ class ServiceLoader:
         return self._service_data
 
     @classmethod
+    def get_supported_services(cls) -> List[str]:
+        """Get list of supported service names."""
+        return list(cls.SERVICES.keys())
+
+    @classmethod
     def register_with_botocore(cls) -> None:
         """
-        Register the service with botocore's loader.
+        Register all supported services with botocore's loader.
 
         This modifies botocore's loader to include our custom service models.
         """
-        loader = ServiceLoader()
+        # Create loaders for each service
+        loaders = {}
+        for service_name in cls.SERVICES:
+            try:
+                loaders[service_name] = ServiceLoader(service_name)
+            except RuntimeError:
+                # Skip services that don't have model files installed
+                continue
 
         # Get the original methods
         original_load_data = Loader.load_data
@@ -88,22 +114,25 @@ class ServiceLoader:
         original_list_api_versions = Loader.list_api_versions
 
         def custom_load_data(self, data_path):
-            """Custom load_data that includes our service."""
-            # Check if this is a request for our service
+            """Custom load_data that includes our services."""
+            # Check if this is a request for one of our services
             parts = data_path.split("/")
 
-            if len(parts) >= 2 and parts[0] == cls.SERVICE_NAME:
+            if len(parts) >= 2 and parts[0] in loaders:
+                service_name = parts[0]
+                loader = loaders[service_name]
+
                 # This is a request for our service
                 if len(parts) == 2:
                     # Request for API versions list
                     if parts[1] == "api-versions":
-                        return [cls.API_VERSION]
+                        return [loader.api_version]
                 elif len(parts) == 3:
                     # Request for a specific model file
                     api_version = parts[1]
                     model_type = parts[2]
 
-                    if api_version == cls.API_VERSION:
+                    if api_version == loader.api_version:
                         try:
                             return loader.load_service_model(model_type)
                         except FileNotFoundError:
@@ -113,21 +142,23 @@ class ServiceLoader:
             return original_load_data(self, data_path)
 
         def custom_list_available_services(self, type_name):
-            """Custom list_available_services that includes our service."""
+            """Custom list_available_services that includes our services."""
             # Get the original list
             services = original_list_available_services(self, type_name)
 
-            # Add our service if not already present
-            if cls.SERVICE_NAME not in services:
-                services.append(cls.SERVICE_NAME)
+            # Add our services if not already present
+            for service_name in loaders:
+                if service_name not in services:
+                    services.append(service_name)
 
             return services
 
         def custom_list_api_versions(self, service_name, type_name):
-            """Custom list_api_versions that includes our service."""
-            if service_name == cls.SERVICE_NAME:
+            """Custom list_api_versions that includes our services."""
+            if service_name in loaders:
+                loader = loaders[service_name]
                 # Return our API version
-                return [cls.API_VERSION]
+                return [loader.api_version]
 
             # Fall back to original loader
             return original_list_api_versions(self, service_name, type_name)

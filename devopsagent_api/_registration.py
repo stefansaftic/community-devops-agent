@@ -14,94 +14,37 @@ from .loaders.service_loader import ServiceLoader
 
 logger = logging.getLogger(__name__)
 
-# Service configuration
-SERVICE_NAME = "community-devops-agent"
-API_VERSION = "2025-12-09"
-
 # Package data directory
 PACKAGE_DIR = Path(__file__).parent
-DATA_DIR = PACKAGE_DIR / "data" / SERVICE_NAME
 
 
 def _register_service_with_botocore() -> None:
     """
-    Register the community-devops-agent service with botocore.
+    Register all supported community services with botocore.
 
-    This function monkey-patches the default botocore loader to include our service.
+    This function uses the ServiceLoader to register all available services.
     """
     try:
-        from botocore.loaders import Loader
+        # Use the ServiceLoader to register all supported services
+        ServiceLoader.register_with_botocore()
 
-        # Create our custom service loader
-        service_loader = ServiceLoader(
-            data_path=str(DATA_DIR),
-            service_name=SERVICE_NAME,
-            api_version=API_VERSION,
-        )
-
-        # Store our loader as a module-level variable so it persists
-        global _custom_loader
-        _custom_loader = service_loader
-
-        # Monkey-patch the Loader.load_data method to check our loader first
-        original_load_data = Loader.load_data
-
-        def patched_load_data(self, name):
-            # Try our custom loader first
-            try:
-                result = _custom_loader.load_data(name)
-                if result is not None:
-                    return result
-            except Exception:
-                pass
-            # Fall back to original method
-            return original_load_data(self, name)
-
-        Loader.load_data = patched_load_data
-
-        # Also monkey-patch list_available_services
-        original_list_services = Loader.list_available_services
-
-        def patched_list_services(self, type_name="service-2"):
-            services = original_list_services(self, type_name)
-            if SERVICE_NAME not in services:
-                services.append(SERVICE_NAME)
-            return services
-
-        Loader.list_available_services = patched_list_services
-
-        # Monkey-patch list_api_versions to return our API version
-        original_list_api_versions = Loader.list_api_versions
-
-        def patched_list_api_versions(
-            self, service_name, type_name="service-2"
-        ):
-            if service_name == SERVICE_NAME:
-                return [API_VERSION]
-            return original_list_api_versions(self, service_name, type_name)
-
-        Loader.list_api_versions = patched_list_api_versions
-
-        # Set the service model path globally
+        # Set service model paths for each supported service
         import botocore.session
-
         session = botocore.session.Session()
-        session.set_config_variable(
-            f"service_model_{SERVICE_NAME}",
-            f"{SERVICE_NAME}/{API_VERSION}/service-2",
-        )
 
-        logger.debug(
-            f"Successfully monkey-patched botocore loader for {SERVICE_NAME}"
-        )
+        for service_name in ServiceLoader.get_supported_services():
+            service_config = ServiceLoader.SERVICES[service_name]
+            api_version = service_config["api_version"]
+            session.set_config_variable(
+                f"service_model_{service_name}",
+                f"{service_name}/{api_version}/service-2",
+            )
+
+        logger.debug("Successfully registered community services with botocore")
 
     except Exception as e:
-        logger.error(f"Failed to register {SERVICE_NAME} service: {e}")
+        logger.error(f"Failed to register community services: {e}")
         raise
-
-
-# Global variable to hold our custom loader
-_custom_loader = None
 
 
 def _register_credential_provider() -> None:
@@ -152,7 +95,8 @@ def register_service() -> None:
     This function registers both the service loader and credential provider
     with botocore, enabling full boto3 integration.
     """
-    logger.info(f"Registering {SERVICE_NAME} service with boto3")
+    supported_services = ServiceLoader.get_supported_services()
+    logger.info(f"Registering community services with boto3: {supported_services}")
 
     # Register the service model loader
     _register_service_with_botocore()
@@ -160,7 +104,7 @@ def register_service() -> None:
     # Register the credential provider (if available)
     _register_credential_provider()
 
-    logger.info(f"{SERVICE_NAME} service successfully registered with boto3")
+    logger.info("Community services successfully registered with boto3")
 
 
 # Register the service when this module is imported

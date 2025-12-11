@@ -4,7 +4,61 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![PyPI version](https://badge.fury.io/py/devopsagent-api.svg)](https://pypi.org/project/devopsagent-api/)
 
-A Python client library that provides native boto3 integration for the AWS DevOps Agent API. This library registers `community-devops-agent` as a custom boto3 service, enabling familiar AWS SDK patterns for DevOps Agent operations.
+A Python client library that provides native boto3 integration for AWS DevOps services. This library registers multiple custom boto3 services, enabling familiar AWS SDK patterns for DevOps operations.
+
+## 🎉 **NEW: AWS DevOps Agent Control Plane Service Integration**
+
+**✅ Fully Functional**: The library now includes complete boto3 integration for the **AWS DevOps Agent Control Plane** service (`community-aidevops`), providing access to Agent Spaces, Service Associations, and Operator Applications.
+
+**🚀 Key Features:**
+- **23 API Operations** across Agent Spaces, Associations, Services, and Operators
+- **Native boto3 Client**: `boto3.client('community-aidevops', region_name='us-east-1')`
+- **Full Pagination Support** with automatic paginators
+- **Comprehensive Error Handling** with specific exception types
+- **Production Ready** with proper endpoint configuration
+
+**📋 Available Operations:**
+- **Agent Space Operations** (5): `create_agent_space`, `get_agent_space`, `update_agent_space`, `delete_agent_space`, `list_agent_spaces`
+- **Association Operations** (3): `associate_service`, `disassociate_service`, `get_association`
+- **Service Operations** (9): `register_service`, `deregister_service`, `get_service`, `list_services`, `search_service_accessible_resource`, etc.
+- **Operator Operations** (4): `enable_operator_app`, `disable_operator_app`, `update_operator_app_teams`, `get_operator_app_teams`
+
+**🔧 Quick Start with DevOps Agent Control Plane:**
+```python
+import devopsagent_api  # Registers all services
+import boto3
+
+# Create client for AWS DevOps Agent Control Plane
+client = boto3.client('community-aidevops', region_name='us-east-1')
+
+# List agent spaces
+response = client.list_agent_spaces()
+for space in response['agentSpaces']:
+    print(f"Agent Space: {space['name']} (ID: {space['agentSpaceId']})")
+
+# Create a new agent space
+response = client.create_agent_space(
+    name='my-devops-space',
+    description='Development operations workspace'
+)
+print(f"Created agent space: {response['agentSpace']['agentSpaceId']}")
+```
+
+---
+
+## 📋 **Service Overview**
+
+This library provides boto3 integration for **two AWS DevOps services**:
+
+### 1. **Community DevOps Agent** (`community-devops-agent`)
+- **Service**: Original DevOps Agent API for task management, goals, and recommendations
+- **API Version**: 2025-12-09
+- **Use Case**: AI-powered DevOps operations and automation
+
+### 2. **AWS DevOps Agent Control Plane** (`community-aidevops`)
+- **Service**: AWS DevOps Agent Control Plane for managing agent spaces and service associations
+- **API Version**: 2018-05-10
+- **Use Case**: Infrastructure management for DevOps agents and service integrations
 
 ## 🚀 Quick Start
 
@@ -197,14 +251,22 @@ community-devops-agent/
 │   ├── models.py                 # Pydantic data models
 │   ├── exceptions.py             # Custom exception classes
 │   ├── data/                     # boto3 service model data
-│   │   └── community-devops-agent/
-│   │       └── 2025-12-09/       # API version directory
+│   │   ├── community-devops-agent/    # Original DevOps Agent API
+│   │   │   └── 2025-12-09/            # API version directory
+│   │   │       ├── service-2.json
+│   │   │       ├── paginators-1.json
+│   │   │       ├── waiters-2.json
+│   │   │       └── endpoint-rule-set-1.json
+│   │   └── community-aidevops/        # AWS DevOps Agent Control Plane
+│   │       └── 2018-05-10/            # API version directory
 │   │           ├── service-2.json
 │   │           ├── paginators-1.json
 │   │           ├── waiters-2.json
 │   │           └── endpoint-rule-set-1.json
 │   └── loaders/                  # Custom service loader
 ├── examples/                     # Usage examples
+│   ├── list_agent_spaces.py      # NEW: DevOps Agent Control Plane example
+│   └── ...                       # Other examples
 ├── tests/                        # Test suite
 ├── docs/                         # Sphinx documentation
 ├── devopsagent_api.egg-info/      # Package metadata

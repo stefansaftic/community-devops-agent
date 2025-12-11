@@ -1,7 +1,7 @@
 API Reference
 =============
 
-This section contains the complete API reference for the Community DevOps Agent API.
+This section contains the complete API reference for the Community DevOps Agent API, which provides boto3 integration for multiple AWS DevOps services including the Community DevOps Agent and AWS DevOps Agent Control Plane.
 
 Core Module
 -----------

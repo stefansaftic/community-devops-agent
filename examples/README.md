@@ -7,6 +7,7 @@ This directory contains comprehensive examples demonstrating how to use the Comm
 | Example | Description | Demonstrates |
 |---------|-------------|--------------|
 | [`basic_usage.py`](./basic_usage.py) | **Start here** - Service registration, client creation, available operations | Core boto3 integration, service discovery, configuration options |
+| [`list_agent_spaces.py`](./list_agent_spaces.py) | 🎉 **NEW** - AWS DevOps Agent Control Plane agent spaces | Agent space management, credential validation, endpoint troubleshooting |
 | [`list_tasks.py`](./list_tasks.py) | ✅ **Task listing with filtering, sorting, and pagination** | Task operations, filtering, automatic pagination, performance comparison |
 | [`get_task.py`](./get_task.py) | ✅ **Individual task retrieval, monitoring, and updates** | Task details, status monitoring, waiters, status updates |
 | [`query_journal.py`](./query_journal.py) | Journal record queries and execution tracking | Journal API, execution listing, content parsing |
@@ -135,6 +136,52 @@ client = config.get_client()  # Creates configured boto3 client
 - Import `devopsagent_api` before using boto3
 - Service name: `'community-devops-agent'`
 - All standard boto3 features work (paginators, waiters, config)
+
+### list_agent_spaces.py - AWS DevOps Agent Control Plane
+
+**What it demonstrates:**
+- AWS DevOps Agent Control Plane service integration (`community-aidevops`)
+- Agent space listing and management operations
+- Comprehensive credential validation and troubleshooting
+- Endpoint connection error diagnosis and resolution
+- Multiple AWS authentication methods (profiles, regions)
+- Service-specific error handling and recovery suggestions
+
+**Key features:**
+- **Dual Service Support**: Demonstrates both `community-devops-agent` and `community-aidevops` services
+- **Credential Validation**: Uses STS to validate AWS credentials before API calls
+- **Endpoint Troubleshooting**: Detailed diagnostics for connection issues
+- **Profile Support**: Command-line profile and region selection
+- **Error Recovery**: Specific guidance for different error types
+
+**Usage:**
+```bash
+# Basic usage with default credentials
+python examples/list_agent_spaces.py
+
+# With specific AWS profile
+python examples/list_agent_spaces.py --profile my-profile
+
+# With different region
+python examples/list_agent_spaces.py --region us-west-2
+
+# Actually perform API call (requires valid credentials)
+python examples/list_agent_spaces.py --try-api-call
+```
+
+**What it covers:**
+- Service registration for multiple services
+- Client creation patterns for different services
+- Credential validation using AWS STS
+- Comprehensive error handling (AccessDenied, Throttling, EndpointConnectionError)
+- Agent space data formatting and display
+- Troubleshooting guidance for common issues
+
+**Key takeaways:**
+- Two separate services: `community-devops-agent` (tasks) and `community-aidevops` (agent spaces)
+- Always validate credentials before troubleshooting API issues
+- Endpoint URLs are critical - wrong endpoint = connection failure
+- Use `--try-api-call` flag to actually test API connectivity
 
 ### list_tasks.py - Task Management
 
@@ -349,11 +396,12 @@ Topology & Support:
 ## 🎯 Learning Path
 
 1. **Start**: Run `basic_usage.py` to understand the library basics
-2. **Tasks**: Use `list_tasks.py` and `get_task.py` for task operations
-3. **Investigation**: Try `query_journal.py` for execution tracking
-4. **Infrastructure**: Explore `topology_discovery.py` for resource discovery
-5. **Knowledge**: Learn `knowledgebase_management.py` for documentation and runbooks
-6. **Workflow**: Study `complete_workflow.py` for end-to-end usage
+2. **Agent Spaces**: Try `list_agent_spaces.py` for AWS DevOps Agent Control Plane operations
+3. **Tasks**: Use `list_tasks.py` and `get_task.py` for task operations
+4. **Investigation**: Try `query_journal.py` for execution tracking
+5. **Infrastructure**: Explore `topology_discovery.py` for resource discovery
+6. **Knowledge**: Learn `knowledgebase_management.py` for documentation and runbooks
+7. **Workflow**: Study `complete_workflow.py` for end-to-end usage
 
 ## 🤝 Contributing
 

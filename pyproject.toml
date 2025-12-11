@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "devopsagent-api"
-version = "1.0.2"
+version = "1.0.3"
 description = "Python client library for AWS DevOps Agent API using boto3"
 readme = "README.md"
 license = "Apache-2.0"
@@ -71,7 +71,10 @@ where = ["."]
 exclude = ["tests*", "examples*"]
 
 [tool.setuptools.package-data]
-"devopsagent_api" = ["data/community-devops-agent/2025-12-09/*.json"]
+"devopsagent_api" = [
+    "data/community-devops-agent/2025-12-09/*.json",
+    "data/community-aidevops/2018-05-10/*.json"
+]
 
 [tool.black]
 line-length = 88
